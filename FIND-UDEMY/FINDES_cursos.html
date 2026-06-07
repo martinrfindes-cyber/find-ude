@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FINDES — Cursos más solicitados en México</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1E3A8A;
+    --blue: #3B82F6;
+    --bg: #F8FAFF;
+    --text: #1F2937;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --gold: #C9B17A;
+    --wa: #25D366;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--navy);
+    color: #fff;
+    padding: 4rem 1.5rem;
+    text-align: center;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .logo-circle {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .logo-text {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+  }
+  .hero-sub {
+    color: #BFDBFE;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .hero h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  .hero p {
+    color: #93C5FD;
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+  }
+  .search-wrap {
+    position: relative;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 1rem; top: 50%;
+    transform: translateY(-50%);
+    width: 18px; height: 18px;
+    color: #9CA3AF;
+    pointer-events: none;
+  }
+  #search {
+    width: 100%;
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
+    border: none;
+    border-radius: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--text);
+    outline: none;
+    box-shadow: 0 0 0 2px transparent;
+    transition: box-shadow .2s;
+  }
+  #search:focus { box-shadow: 0 0 0 3px #93C5FD; }
+
+  /* QUIÉNES SOMOS DROPDOWN */
+  .qs-nav {
+    display: flex;
+    justify-content: space-between;
+    max-width: 1100px;
+    margin: 0 auto 0.5rem;
+    padding: 0 0.5rem;
+  }
+  .qs-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,.35);
+    color: #fff;
+    padding: 0.55rem 1.35rem;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background .15s, border-color .15s;
+  }
+  .qs-btn:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.6); }
+  .qs-btn svg { width: 14px; height: 14px; transition: transform .25s; }
+  .qs-btn.open svg { transform: rotate(180deg); }
+  .contact-btn.open svg { transform: rotate(180deg); }
+  .qs-panel {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .35s ease, opacity .25s;
+    opacity: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 4px 12px rgba(0,0,0,.08);
+  }
+  .qs-panel.open { max-height: 400px; opacity: 1; }
+  .qs-inner {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem;
+    text-align: left;
+    color: var(--text);
+  }
+  .qs-inner h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+  .qs-inner p {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: #374151;
+    margin: 0;
+  }
+  .contact-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem 2.5rem;
+    margin-top: 0.25rem;
+  }
+  .contact-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    color: #374151;
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .contact-item svg {
+    width: 18px; height: 18px;
+    color: var(--navy);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .contact-item a {
+    color: #374151;
+    text-decoration: none;
+  }
+  .contact-item a:hover { color: var(--navy); text-decoration: underline; }
+
+  /* FILTERS */
+  .filters-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .filters {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0.75rem 1rem;
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .pill {
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #374151;
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .pill:hover { border-color: var(--navy); color: var(--navy); }
+  .pill.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  /* MAIN */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+  }
+  .counter {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+  }
+  .counter span { font-weight: 600; color: var(--text); }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.25rem;
+  }
+
+  /* CARD */
+  .card {
+    background: #fff;
+    border: 1px solid #F3F4F6;
+    border-radius: 1.25rem;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+    transition: box-shadow .2s, transform .2s;
+    animation: fadeIn .35s ease both;
+  }
+  .card:hover { box-shadow: 0 6px 24px rgba(0,0,0,.1); transform: translateY(-2px); }
+  .card.hidden { display: none; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .badge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+  .card h2 {
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text);
+  }
+  .card p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.5;
+    flex: 1;
+  }
+  .btn-wa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1rem;
+    border-radius: 0.75rem;
+    border: none;
+    background: #EFF6FF;
+    color: var(--navy);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .15s, color .15s;
+    margin-top: auto;
+  }
+  .btn-wa:hover { background: var(--navy); color: #fff; }
+  .btn-wa svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+  /* BOTÓN INFO Y PANEL DESPLEGABLE DEL CURSO */
+  .btn-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1rem;
+    border-radius: 0.75rem;
+    border: none;
+    background: #EFF6FF;
+    color: var(--navy);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    margin-top: auto;
+    transition: background .15s, color .15s;
+  }
+  .btn-info:hover, .btn-info.open { background: var(--navy); color: #fff; }
+  .btn-info svg { width: 14px; height: 14px; flex-shrink: 0; transition: transform .3s; }
+  .btn-info.open svg { transform: rotate(180deg); }
+
+  .course-detail {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .45s ease, opacity .3s;
+    opacity: 0;
+  }
+  .course-detail.open { max-height: 1400px; opacity: 1; }
+
+  .cd-inner { border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 0.25rem; }
+  .cd-section { margin-bottom: 0.9rem; }
+  .cd-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--navy);
+    margin-bottom: 0.3rem;
+  }
+  .cd-value { font-size: 0.82rem; color: var(--text); line-height: 1.55; }
+  .cd-list { list-style: none; padding: 0; margin: 0; }
+  .cd-list li {
+    font-size: 0.81rem;
+    color: var(--text);
+    padding: 0.18rem 0 0.18rem 1.2rem;
+    position: relative;
+    line-height: 1.45;
+  }
+  .cd-list li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 0.72rem;
+    top: 0.24rem;
+  }
+  .cd-temario li::before { content: '›'; color: var(--muted); font-size: 1rem; top: 0.08rem; font-weight: 400; }
+
+  .cd-cta {
+    background: #F0F5FF;
+    border: 1px solid #DBEAFE;
+    border-radius: 0.9rem;
+    padding: 1rem 1rem 0.9rem;
+    margin-top: 1rem;
+    text-align: center;
+  }
+  .cd-cta-text { color: #1F2937; font-size: 0.78rem; line-height: 1.55; margin-bottom: 0.75rem; }
+  .cd-cta-text strong { color: #000; }
+  .btn-wa-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: #25D366;
+    color: #fff;
+    padding: 0.55rem 1.25rem;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .15s;
+  }
+  .btn-wa-cta:hover { background: #1db954; }
+  .btn-wa-cta svg { width: 17px; height: 17px; }
+  .cd-empresa {
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 0.6rem;
+    letter-spacing: 0.03em;
+  }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    padding: 5rem 1rem;
+    color: var(--muted);
+    display: none;
+  }
+  .empty.visible { display: block; }
+
+  /* FOOTER */
+  footer {
+    background: var(--navy);
+    color: #fff;
+    text-align: center;
+    padding: 2.5rem 1rem;
+  }
+  footer .logo { margin-bottom: 0.75rem; }
+  footer .logo-circle { width: 36px; height: 36px; font-size: 1rem; }
+  footer .logo-text { font-size: 1.1rem; }
+  footer p { color: #93C5FD; font-size: 0.82rem; margin-bottom: 0.25rem; }
+  footer a { color: #93C5FD; }
+  footer small { color: #6B9CD0; font-size: 0.75rem; }
+
+  /* FLOATING WA */
+  .wa-float {
+    position: fixed;
+    bottom: 1.5rem; right: 1.5rem;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--wa);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 16px rgba(37,211,102,.4);
+    text-decoration: none;
+    transition: transform .2s;
+    z-index: 100;
+  }
+  .wa-float:hover { transform: scale(1.1); }
+  .wa-float svg { width: 28px; height: 28px; fill: #fff; }
+
+  @media (max-width: 640px) {
+    .hero { padding: 3rem 1rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="qs-nav">
+    <button class="qs-btn" id="qsBtn" aria-expanded="false">
+      ¿Quiénes Somos?
+      <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <button class="qs-btn contact-btn" id="contactBtn" aria-expanded="false">
+      Contacto
+      <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+  </div>
+  <div class="logo">
+    <div class="logo-circle">F</div>
+    <span class="logo-text">FINDES</span>
+  </div>
+  <p class="hero-sub">Fundación de Investigación para el Desarrollo Profesional</p>
+  <h1>Los 30 cursos más solicitados<br>en México</h1>
+  <p>Todos nuestros cursos son: Presencial · Online · Híbrido — Para profesionistas individuales y equipos empresariales. Nos trasladamos a tus instalaciones en cualquier punto de México y Latinoamérica.</p>
+  <div class="search-wrap">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+    <input type="text" id="search" placeholder="Busca un curso...">
+  </div>
+</header>
+
+<!-- CONTACTO PANEL -->
+<div class="qs-panel" id="contactPanel">
+  <div class="qs-inner">
+    <h2>Contacto</h2>
+    <div class="contact-grid">
+      <div class="contact-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+        <span>Paseo de la Reforma No. 403 Int. 206<br>Col. Cuauhtémoc, C.P. 06500<br>Ciudad de México</span>
+      </div>
+      <div class="contact-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16v16H4z" opacity="0"/><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        <a href="mailto:contacto@findes.com.mx">contacto@findes.com.mx</a>
+      </div>
+      <div class="contact-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.27h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L7.91 9c1.27 2.1 2.9 3.73 5 5l1.09-1.09a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <a href="tel:+5255102030">55 5510 2030</a>
+      </div>
+      <div class="contact-item">
+        <svg fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+        <a href="https://wa.me/5215510203040" target="_blank">55 1020 3040</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIÉNES SOMOS PANEL -->
+<div class="qs-panel" id="qsPanel">
+  <div class="qs-inner">
+    <h2>¿Quiénes Somos?</h2>
+    <p>Desde 1991, FINDES nació con una misión clara: diseñar programas de capacitación que respondan, de forma precisa y práctica, a las necesidades reales de actualización y crecimiento de los profesionistas mexicanos.<br><br>
+    Quienes se forman con nosotros avanzan en las áreas financiera, contable, fiscal y administrativa aprendiendo lo que verdaderamente se aplica en el día a día de las organizaciones. Abordamos los retos tal como se presentan en la práctica, desarrollamos los conceptos necesarios y utilizamos las herramientas correctas en sesiones de alto rendimiento, guiadas por docentes con sólida experiencia tanto en el aula como en el ejercicio profesional.</p>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filters-wrap">
+  <div class="filters" id="filters">
+    <button class="pill active" data-cat="Todos">Todos</button>
+    <button class="pill" data-cat="Contabilidad">Contabilidad</button>
+    <button class="pill" data-cat="Finanzas">Finanzas</button>
+    <button class="pill" data-cat="Computación y Datos">Computación y Datos</button>
+    <button class="pill" data-cat="Desarrollo Humano">Desarrollo Humano</button>
+    <button class="pill" data-cat="Fiscal">Fiscal</button>
+    <button class="pill" data-cat="Logística">Logística</button>
+    <button class="pill" data-cat="Gobernabilidad">Gobernabilidad</button>
+    <button class="pill" data-cat="Diplomados">Diplomados</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main>
+  <p class="counter">Mostrando <span id="count">30</span> de 30 cursos</p>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">
+    <p style="font-size:1.1rem">No se encontraron cursos.</p>
+    <p style="font-size:.85rem;margin-top:.4rem">Intenta con otro término o categoría.</p>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">
+    <div class="logo-circle">F</div>
+    <span class="logo-text">FINDES</span>
+  </div>
+  <p>Más de 200 programas disponibles · <a href="https://www.findes.org" target="_blank">finds.org</a></p>
+  <small>© 2025 FINDES. Todos los derechos reservados.</small>
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+<a class="wa-float" href="https://wa.me/5516559806?text=Hola%2C%20me%20interesa%20conocer%20m%C3%A1s%20sobre%20los%20cursos%20de%20FINDES.%20%C2%BFMe%20pueden%20dar%20informaci%C3%B3n%3F"
+   target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+  <svg viewBox="0 0 32 32"><path d="M16.004 3C9.374 3 4 8.374 4 15.004c0 2.16.573 4.283 1.662 6.147L4 29l8.063-1.63A12.94 12.94 0 0016.004 28C22.63 28 28 22.626 28 16.004 28 9.374 22.63 3 16.004 3zm0 23.8a10.755 10.755 0 01-5.48-1.493l-.392-.233-4.788.97.993-4.66-.257-.41A10.751 10.751 0 015.2 15.004c0-5.965 4.84-10.805 10.804-10.805S26.8 9.04 26.8 15.004 21.965 26.8 16.004 26.8zm5.926-8.076c-.326-.163-1.928-.95-2.226-1.058-.3-.11-.517-.163-.736.163-.218.326-.843 1.058-1.033 1.276-.19.217-.38.244-.705.08-.326-.163-1.377-.507-2.622-1.617-.968-.864-1.622-1.93-1.812-2.257-.19-.326-.02-.502.142-.664.147-.147.326-.38.49-.57.162-.19.217-.327.326-.544.109-.217.054-.407-.027-.57-.082-.163-.736-1.774-1.008-2.43-.266-.635-.535-.548-.736-.558l-.625-.011c-.217 0-.57.082-.868.407-.3.326-1.14 1.114-1.14 2.717s1.167 3.152 1.33 3.37c.162.217 2.294 3.505 5.558 4.912.777.336 1.383.537 1.856.687.78.248 1.49.213 2.05.13.625-.094 1.928-.789 2.2-1.55.272-.762.272-1.415.19-1.55-.081-.136-.298-.217-.624-.38z"/></svg>
+</a>
+
+<script>
+const WA = '5516559806';
+
+const BADGE = {
+  'Contabilidad':       { bg:'#DBEAFE', color:'#1D4ED8' },
+  'Finanzas':           { bg:'#D1FAE5', color:'#065F46' },
+  'Computación y Datos':{ bg:'#E0E7FF', color:'#3730A3' },
+  'Desarrollo Humano':  { bg:'#FEF3C7', color:'#92400E' },
+  'Fiscal':             { bg:'#FFE4E6', color:'#9F1239' },
+  'Logística':          { bg:'#F3E8FF', color:'#6B21A8' },
+  'Gobernabilidad':     { bg:'#FFF7ED', color:'#C2410C' },
+  'Diplomados':         { bg:'#F0FDF4', color:'#166534' },
+};
+
+const COURSES = [
+  {
+    nombre:'Contabilidad para no contadores', cat:'Contabilidad',
+    desc:'Entiende los estados financieros y conceptos clave de contabilidad sin necesidad de ser especialista.',
+    duracion:'16 horas',
+    dirigido:'Directivos, gerentes, emprendedores y profesionistas de áreas no contables que necesitan interpretar información financiera en su gestión diaria.',
+    aprenderas:['Leer e interpretar estados financieros con confianza','Entender el balance general, estado de resultados y flujo de efectivo','Identificar los principales indicadores contables de una empresa','Tomar decisiones estratégicas apoyadas en información financiera real'],
+    temario:['Conceptos fundamentales de contabilidad','El balance general: activos, pasivos y capital contable','Estado de resultados y su interpretación','Flujo de efectivo y liquidez empresarial','Razones financieras clave para no especialistas','Casos prácticos aplicados a empresas reales'],
+  },
+  {
+    nombre:'Actualización en Normas de Información Financiera (NIF)', cat:'Contabilidad',
+    desc:'Mantente al día con las últimas modificaciones a las NIF mexicanas y su aplicación práctica.',
+    duracion:'12 horas',
+    dirigido:'Contadores, auditores, directores financieros y responsables de la información contable en empresas mexicanas.',
+    aprenderas:['Identificar los cambios más recientes en las NIF mexicanas','Aplicar correctamente las normas vigentes en los estados financieros','Resolver situaciones contables complejas con criterio normativo','Preparar información financiera conforme a los estándares actuales'],
+    temario:['Marco conceptual de las NIF','Principales modificaciones a las normas vigentes','NIF aplicables a activos, pasivos e instrumentos financieros','Reconocimiento de ingresos bajo NIF','Casos prácticos y resolución de casos especiales'],
+  },
+  {
+    nombre:'Normas Internacionales de Información Financiera (NIIF/IFRS)', cat:'Contabilidad',
+    desc:'Domina el marco normativo internacional para la presentación de estados financieros.',
+    duracion:'20 horas',
+    dirigido:'Contadores, auditores y directivos financieros de empresas con operaciones internacionales o que cotizan en mercados de valores.',
+    aprenderas:['Comprender la estructura y filosofía de las NIIF/IFRS','Preparar estados financieros bajo estándares internacionales','Identificar las diferencias clave entre NIF mexicanas e IFRS','Aplicar las NIIF más relevantes en situaciones empresariales reales'],
+    temario:['Estructura del IASB y marco conceptual IFRS','NIIF aplicables a activos fijos, arrendamientos e instrumentos financieros','Reconocimiento de ingresos (NIIF 15)','Impuestos diferidos bajo NIC 12','Conversión de estados financieros a IFRS','Ejercicios comparativos NIF vs IFRS'],
+  },
+  {
+    nombre:'Finanzas para no financieros', cat:'Finanzas',
+    desc:'Desarrolla habilidades financieras esenciales para tomar mejores decisiones de negocio.',
+    duracion:'16 horas',
+    dirigido:'Gerentes, directivos, emprendedores y profesionistas de áreas operativas, comerciales o técnicas que requieren entender las finanzas de su organización.',
+    aprenderas:['Interpretar los principales reportes financieros de tu empresa','Evaluar la rentabilidad y salud financiera de un negocio','Participar activamente en decisiones con impacto financiero','Gestionar costos y presupuestos en tu área de responsabilidad'],
+    temario:['El lenguaje de las finanzas empresariales','Análisis de estados financieros para no especialistas','Costos, gastos y su impacto en la rentabilidad','Presupuestos y control financiero','Indicadores clave de desempeño financiero (KPIs)','Decisiones de inversión básicas'],
+  },
+  {
+    nombre:'Análisis financiero', cat:'Finanzas',
+    desc:'Interpreta y evalúa la situación financiera de una empresa mediante indicadores y razones clave.',
+    duracion:'20 horas',
+    dirigido:'Analistas financieros, contadores, tesoreros, directores de finanzas y consultores que requieren evaluar la situación económica de organizaciones.',
+    aprenderas:['Aplicar las principales herramientas de análisis financiero','Calcular e interpretar razones de liquidez, solvencia y rentabilidad','Detectar problemas financieros antes de que escalen','Elaborar reportes ejecutivos con conclusiones accionables'],
+    temario:['Metodología del análisis financiero','Análisis vertical y horizontal de estados financieros','Razones financieras: liquidez, endeudamiento, actividad y rentabilidad','Análisis del flujo de efectivo','Modelos de predicción de insolvencia (Z-Score)','Elaboración de reportes de análisis financiero'],
+  },
+  {
+    nombre:'Taller de elaboración de presupuestos', cat:'Finanzas',
+    desc:'Aprende a diseñar, controlar y dar seguimiento a presupuestos empresariales efectivos.',
+    duracion:'16 horas',
+    dirigido:'Gerentes, controllers, directores de área y responsables de planeación financiera en organizaciones de cualquier tamaño.',
+    aprenderas:['Diseñar presupuestos maestros y por área funcional','Establecer supuestos y variables clave para la proyección','Controlar la ejecución presupuestal y detectar desviaciones','Elaborar reportes de seguimiento y análisis de variaciones'],
+    temario:['El proceso presupuestal en la empresa','Presupuesto de ventas e ingresos','Presupuesto de producción, compras y gastos','Presupuesto financiero: flujo de efectivo y balance proyectado','Control presupuestal y análisis de variaciones','Herramientas en Excel para la gestión presupuestal'],
+  },
+  {
+    nombre:'Evaluación financiera de proyectos de inversión', cat:'Finanzas',
+    desc:'Analiza la viabilidad y rentabilidad de proyectos utilizando herramientas como VPN, TIR y payback.',
+    duracion:'20 horas',
+    dirigido:'Directivos, gerentes, emprendedores y analistas financieros responsables de evaluar y decidir sobre proyectos de inversión.',
+    aprenderas:['Estructurar y evaluar proyectos de inversión financieramente','Calcular e interpretar el VPN, TIR, TREMA y período de recuperación','Analizar el riesgo de un proyecto mediante análisis de sensibilidad','Presentar y defender una evaluación de proyecto ante directivos'],
+    temario:['Fundamentos de la evaluación de proyectos','Flujos de efectivo del proyecto: construcción e interpretación','Valor Presente Neto (VPN) y Tasa Interna de Retorno (TIR)','Costo de capital y TREMA','Período de recuperación simple y descontado','Análisis de riesgo y sensibilidad','Caso integral: evaluación completa de un proyecto real'],
+  },
+  {
+    nombre:'Excel básico', cat:'Computación y Datos',
+    desc:'Fundamentos de Excel: fórmulas, tablas, formato y manejo eficiente de datos.',
+    duracion:'12 horas',
+    dirigido:'Personas sin experiencia previa en Excel o con conocimientos muy básicos que desean dominar la herramienta para su trabajo diario.',
+    aprenderas:['Navegar y configurar hojas de cálculo con soltura','Crear fórmulas básicas: SUMA, PROMEDIO, SI, BUSCARV','Dar formato profesional a tablas y reportes','Ordenar, filtrar y organizar datos de manera eficiente'],
+    temario:['Interfaz de Excel y configuración del entorno','Tipos de datos, referencias y rangos','Fórmulas y funciones esenciales','Formato de celdas, tablas y reportes','Gráficos básicos para presentación de datos','Ordenamiento, filtros y validación de datos'],
+  },
+  {
+    nombre:'Excel intermedio', cat:'Computación y Datos',
+    desc:'Tablas dinámicas, funciones avanzadas, gráficos y automatización de tareas repetitivas.',
+    duracion:'16 horas',
+    dirigido:'Usuarios con conocimientos básicos de Excel que buscan aumentar su productividad y manejar análisis de datos más complejos.',
+    aprenderas:['Crear y analizar tablas dinámicas con fluidez','Usar funciones de búsqueda, lógica y estadísticas avanzadas','Automatizar tareas repetitivas con herramientas de Excel','Construir dashboards básicos con gráficos dinámicos'],
+    temario:['Funciones de búsqueda: BUSCARV, BUSCARX, INDICE-COINCIDIR','Funciones lógicas y condicionales avanzadas','Tablas dinámicas y segmentadores','Gráficos avanzados y minigráficos','Formato condicional avanzado','Introducción a la automatización con macros'],
+  },
+  {
+    nombre:'Excel nivel avanzado', cat:'Computación y Datos',
+    desc:'Macros, VBA, Power Query y análisis de datos complejos para usuarios expertos.',
+    duracion:'20 horas',
+    dirigido:'Analistas, controllers, financieros y profesionistas que ya dominan Excel y quieren llevar sus habilidades al nivel experto.',
+    aprenderas:['Crear y depurar macros con VBA para automatizar procesos complejos','Transformar y limpiar grandes volúmenes de datos con Power Query','Construir modelos de datos con Power Pivot','Desarrollar herramientas y aplicaciones en Excel a medida'],
+    temario:['Programación en VBA: variables, bucles y procedimientos','Formularios personalizados en Excel','Power Query: conexión, transformación y carga de datos','Power Pivot y modelo de datos relacional','Fórmulas matriciales y funciones LAMBDA','Proyecto final: automatización de un proceso empresarial real'],
+  },
+  {
+    nombre:'Power BI', cat:'Computación y Datos',
+    desc:'Crea dashboards interactivos y visualizaciones de datos profesionales para la toma de decisiones.',
+    duracion:'20 horas',
+    dirigido:'Analistas de datos, directivos, controllers y profesionistas que necesitan transformar datos en reportes visuales e interactivos.',
+    aprenderas:['Conectar Power BI a múltiples fuentes de datos','Transformar y limpiar datos con Power Query dentro de Power BI','Crear modelos de datos relacionales y medidas con DAX','Diseñar dashboards interactivos y publicarlos en la nube'],
+    temario:['Introducción a Power BI Desktop y servicio en la nube','Conexión a fuentes de datos (Excel, SQL, web)','Transformación de datos con Power Query','Modelado de datos y relaciones','Lenguaje DAX: medidas, columnas calculadas y KPIs','Diseño de reportes y dashboards interactivos','Publicación y colaboración en Power BI Service'],
+  },
+  {
+    nombre:'Python para análisis de datos', cat:'Computación y Datos',
+    desc:'Usa Python para procesar, analizar y visualizar datos empresariales de forma eficiente.',
+    duracion:'24 horas',
+    dirigido:'Analistas, científicos de datos y profesionistas técnicos que desean incorporar Python en su flujo de trabajo de análisis.',
+    aprenderas:['Programar en Python con enfoque en análisis de datos','Manipular y limpiar datos con Pandas','Visualizar datos con Matplotlib y Seaborn','Automatizar reportes y análisis repetitivos'],
+    temario:['Fundamentos de Python para datos','Manejo de datos con Pandas: DataFrames y Series','Limpieza y transformación de datos','Visualización con Matplotlib y Seaborn','Análisis estadístico básico','Automatización de reportes y exportación de resultados'],
+  },
+  {
+    nombre:'Liderazgo', cat:'Desarrollo Humano',
+    desc:'Desarrolla habilidades de liderazgo efectivo para inspirar equipos y lograr resultados extraordinarios.',
+    duracion:'16 horas',
+    dirigido:'Gerentes, supervisores, coordinadores y profesionistas con equipos a cargo que buscan potenciar su capacidad de liderazgo.',
+    aprenderas:['Identificar tu estilo de liderazgo y adaptarlo a cada situación','Comunicar con claridad, motivar y delegar efectivamente','Gestionar conflictos y mantener un clima laboral positivo','Construir equipos de alto desempeño con propósito y dirección'],
+    temario:['El líder del siglo XXI: características y retos actuales','Estilos de liderazgo y liderazgo situacional','Comunicación efectiva y escucha activa','Motivación y compromiso del equipo','Delegación, seguimiento y retroalimentación','Gestión de conflictos y toma de decisiones bajo presión','Plan de desarrollo personal como líder'],
+  },
+  {
+    nombre:'Taller de ventas efectivas', cat:'Desarrollo Humano',
+    desc:'Técnicas prácticas de venta consultiva, manejo de objeciones y cierre de negocios.',
+    duracion:'16 horas',
+    dirigido:'Vendedores, ejecutivos comerciales, emprendedores y cualquier profesionista que tenga contacto con clientes y desee mejorar sus resultados.',
+    aprenderas:['Aplicar la metodología de venta consultiva con clientes reales','Identificar necesidades del cliente y presentar soluciones de valor','Manejar objeciones con confianza y convertirlas en oportunidades','Cerrar más ventas con técnicas probadas y éticas'],
+    temario:['Mentalidad ganadora del vendedor profesional','El proceso de venta consultiva paso a paso','Prospección y calificación de clientes','Presentación de valor y diferenciación','Manejo de objeciones: técnicas y práctica','Técnicas de cierre efectivo','Seguimiento postventa y fidelización del cliente'],
+  },
+  {
+    nombre:'Administración de proyectos', cat:'Desarrollo Humano',
+    desc:'Metodologías y herramientas para planear, ejecutar y controlar proyectos exitosamente.',
+    duracion:'20 horas',
+    dirigido:'Gerentes de proyecto, líderes de equipo, coordinadores y profesionistas involucrados en la gestión de proyectos de cualquier sector.',
+    aprenderas:['Planificar proyectos definiendo alcance, tiempo y recursos','Aplicar herramientas como EDT, Gantt y ruta crítica','Gestionar riesgos y cambios durante la ejecución del proyecto','Cerrar proyectos correctamente y documentar lecciones aprendidas'],
+    temario:['Fundamentos de la administración de proyectos (PMBOK)','Definición del alcance y estructura de desglose de trabajo (EDT)','Planificación del tiempo: Gantt y ruta crítica','Gestión de recursos, costos y presupuesto del proyecto','Control de avance y gestión de cambios','Gestión de riesgos','Cierre del proyecto y lecciones aprendidas'],
+  },
+  {
+    nombre:'Gestión efectiva del tiempo', cat:'Desarrollo Humano',
+    desc:'Prioriza tareas, elimina distractores y maximiza tu productividad personal y profesional.',
+    duracion:'8 horas',
+    dirigido:'Profesionistas, ejecutivos y emprendedores que sienten que el tiempo no les alcanza y desean recuperar el control de su agenda.',
+    aprenderas:['Identificar y eliminar los ladrones de tiempo en tu día a día','Priorizar tareas con la Matriz de Eisenhower y el método GTD','Planificar semanas y días de forma estratégica','Mantener el enfoque y superar la procrastinación'],
+    temario:['Diagnóstico personal: ¿cómo usas realmente tu tiempo?','Principios de productividad personal','Herramientas de priorización: Eisenhower, Pareto, GTD','Planificación semanal y diaria de alto impacto','Manejo de interrupciones y distractores digitales','Hábitos de productividad sostenible'],
+  },
+  {
+    nombre:'Reclutamiento 5.0', cat:'Desarrollo Humano',
+    desc:'Estrategias modernas de atracción y selección de talento usando tecnología e IA.',
+    duracion:'12 horas',
+    dirigido:'Especialistas en Recursos Humanos, reclutadores y líderes de área responsables de la atracción y selección de talento.',
+    aprenderas:['Diseñar procesos de reclutamiento modernos y eficientes','Usar herramientas digitales e IA para la búsqueda de candidatos','Aplicar técnicas de entrevista por competencias','Reducir el tiempo de contratación y mejorar la calidad del talento'],
+    temario:['Evolución del reclutamiento: del 1.0 al 5.0','Employer branding y propuesta de valor al candidato','Sourcing digital: LinkedIn, plataformas y redes especializadas','Inteligencia artificial aplicada al reclutamiento','Entrevista por competencias y assessment centers','Métricas de reclutamiento y mejora continua'],
+  },
+  {
+    nombre:'Programa de actualización en Recursos Humanos', cat:'Desarrollo Humano',
+    desc:'Actualización integral en prácticas de RRHH: legislación, compensaciones y cultura organizacional.',
+    duracion:'24 horas',
+    dirigido:'Profesionistas de Recursos Humanos que buscan actualizarse en las tendencias, herramientas y normativas más recientes del área.',
+    aprenderas:['Aplicar las reformas laborales más recientes en tu organización','Diseñar esquemas de compensación competitivos y equitativos','Fortalecer la cultura organizacional y el clima laboral','Implementar prácticas modernas de gestión del talento'],
+    temario:['Reformas a la Ley Federal del Trabajo: impacto práctico','Gestión del desempeño y evaluación por competencias','Compensaciones y beneficios: estrategia y benchmarking','Cultura organizacional y bienestar laboral','Transformación digital en Recursos Humanos','Tendencias globales en gestión del talento'],
+  },
+  {
+    nombre:'Taller integral de elaboración de nóminas', cat:'Fiscal',
+    desc:'Calcula nóminas correctamente considerando prestaciones, percepciones, deducciones e IMSS.',
+    duracion:'20 horas',
+    dirigido:'Responsables de nómina, contadores, auxiliares administrativos y profesionistas de RRHH que elaboran o supervisan el cálculo de nóminas.',
+    aprenderas:['Calcular nóminas correctamente para cualquier tipo de trabajador','Aplicar las percepciones y deducciones conforme a la ley','Determinar cuotas obrero-patronales del IMSS con precisión','Elaborar el CFDI de nómina sin errores'],
+    temario:['Marco legal de la nómina en México','Tipos de salarios y jornadas de trabajo','Percepciones: salario, gratificación, PTU, vacaciones y más','Deducciones: ISR, IMSS, INFONAVIT y otras','Cálculo del ISR mensual y anual de empleados','Integración salarial para efectos del IMSS','CFDI de nómina: emisión y validación'],
+  },
+  {
+    nombre:'Taller del IMSS e INFONAVIT', cat:'Fiscal',
+    desc:'Cumple correctamente con las obligaciones ante el IMSS e INFONAVIT: cuotas, trámites y auditorías.',
+    duracion:'16 horas',
+    dirigido:'Contadores, responsables de nómina, directores administrativos y empresarios que gestionan las obligaciones patronales ante el IMSS e INFONAVIT.',
+    aprenderas:['Calcular correctamente las cuotas obrero-patronales del IMSS','Gestionar altas, bajas y modificaciones salariales en el IMSS','Cumplir con las obligaciones ante INFONAVIT sin errores','Prepararte y responder correctamente ante una auditoría del IMSS'],
+    temario:['Ley del Seguro Social: obligaciones del patrón','Integración del salario base de cotización','Cuotas obrero-patronales: cálculo y pago','Trámites en IMSS: altas, bajas, modificaciones y dictamen','Créditos INFONAVIT: descuentos y liquidaciones','Auditorías del IMSS: preparación y defensa'],
+  },
+  {
+    nombre:'Comprobantes Fiscales Digitales por Internet (CFDI)', cat:'Fiscal',
+    desc:'Domina la emisión, recepción y validación de CFDI conforme a la normatividad del SAT.',
+    duracion:'12 horas',
+    dirigido:'Contadores, administradores, facturadores y cualquier profesionista involucrado en la emisión o recepción de facturas electrónicas.',
+    aprenderas:['Emitir CFDI correctamente en todos sus tipos y complementos','Validar y cancelar CFDI conforme a las reglas del SAT','Aplicar los complementos de pago, nómina y carta porte','Evitar errores frecuentes que generan contingencias fiscales'],
+    temario:['Marco legal del CFDI en México','Estructura del CFDI 4.0 y sus elementos','Tipos de CFDI: ingreso, egreso, traslado, pago y nómina','Complemento de pago y carta porte','Cancelación de CFDI: reglas y procedimientos','Herramientas del SAT: validación y descarga masiva'],
+  },
+  {
+    nombre:'Actualización fiscal', cat:'Fiscal',
+    desc:'Conoce los cambios más recientes en materia fiscal mexicana y su impacto en tu empresa.',
+    duracion:'12 horas',
+    dirigido:'Contadores, directores financieros, administradores y empresarios que necesitan mantenerse al día con las obligaciones fiscales en México.',
+    aprenderas:['Identificar los cambios fiscales del ejercicio vigente','Aplicar las reformas al ISR, IVA y CFF en tu empresa','Evaluar el impacto de los nuevos criterios del SAT en tu organización','Tomar decisiones fiscales informadas y evitar contingencias'],
+    temario:['Reformas fiscales del ejercicio: ISR e IVA','Cambios al Código Fiscal de la Federación (CFF)','Nuevas obligaciones y plazos del SAT','Facturación electrónica: novedades y actualizaciones','Criterios normativos y resolución miscelánea fiscal','Casos prácticos de aplicación inmediata'],
+  },
+  {
+    nombre:'Administración de almacenes e inventarios', cat:'Logística',
+    desc:'Optimiza el control de inventarios, almacenamiento y distribución para reducir costos operativos.',
+    duracion:'16 horas',
+    dirigido:'Jefes de almacén, gerentes de operaciones, supervisores de inventarios y profesionistas de logística y supply chain.',
+    aprenderas:['Diseñar y organizar almacenes con criterios de eficiencia','Aplicar sistemas de control de inventarios (PEPS, UEPS, promedio)','Reducir mermas, roturas de stock y costos de almacenamiento','Implementar indicadores clave de desempeño en el almacén'],
+    temario:['Fundamentos de la administración de almacenes','Diseño y distribución física del almacén (layout)','Sistemas de codificación y clasificación de inventarios (ABC)','Métodos de valuación de inventarios','Control de entradas, salidas y existencias','KPIs de almacén y mejora continua'],
+  },
+  {
+    nombre:'Planeación y control de la producción', cat:'Logística',
+    desc:'Técnicas de planeación productiva para maximizar la eficiencia y cumplir con la demanda.',
+    duracion:'20 horas',
+    dirigido:'Gerentes y supervisores de producción, ingenieros industriales y responsables de operaciones que buscan mejorar la eficiencia productiva.',
+    aprenderas:['Planear la producción alineada a la demanda del mercado','Aplicar herramientas de programación y secuenciación','Controlar la producción en tiempo real y detectar cuellos de botella','Reducir tiempos de ciclo y aumentar la capacidad instalada'],
+    temario:['Fundamentos de la planeación de la producción','Pronóstico de la demanda: métodos cuantitativos y cualitativos','Plan maestro de producción (MPS)','Planeación de requerimientos de materiales (MRP)','Programación y secuenciación de la producción','Control de piso: avance, eficiencia y cuellos de botella','Indicadores de productividad y OEE'],
+  },
+  {
+    nombre:'Gestión de la cadena de suministros (SCM)', cat:'Logística',
+    desc:'Diseña y gestiona cadenas de suministro ágiles, eficientes y resilientes.',
+    duracion:'20 horas',
+    dirigido:'Directivos, gerentes de compras, logística y operaciones que buscan optimizar toda la cadena de valor de su organización.',
+    aprenderas:['Diseñar cadenas de suministro eficientes y resilientes','Gestionar proveedores estratégicamente bajo criterios de costo y servicio','Aplicar tecnología e indicadores para el control de la cadena','Reducir costos logísticos sin sacrificar nivel de servicio'],
+    temario:['Fundamentos y evolución del Supply Chain Management','Gestión de compras y relación con proveedores','Logística de entrada y salida','Gestión de inventarios en la cadena','Distribución y transporte: optimización y costos','Tecnología en SCM: ERP, WMS y visibilidad en tiempo real','Métricas de desempeño de la cadena de suministros'],
+  },
+  {
+    nombre:'Auditoría basada en riesgos', cat:'Gobernabilidad',
+    desc:'Metodología de auditoría enfocada en identificar y mitigar los riesgos críticos del negocio.',
+    duracion:'20 horas',
+    dirigido:'Auditores internos y externos, contralores, directores de riesgos y compliance y profesionistas de control interno.',
+    aprenderas:['Diseñar planes de auditoría orientados al riesgo del negocio','Evaluar el sistema de control interno con enfoque estratégico','Emitir informes de auditoría con hallazgos de alto impacto','Dar seguimiento a recomendaciones y medir su efectividad'],
+    temario:['Marco de auditoría interna basada en riesgos (IIA)','Identificación y evaluación de riesgos empresariales','Diseño del plan anual de auditoría','Ejecución de la auditoría: muestreo y técnicas de evidencia','Evaluación del control interno (COSO)','Informes de auditoría: estructura y comunicación de hallazgos','Seguimiento a recomendaciones y valor agregado de la auditoría'],
+  },
+  {
+    nombre:'Gobierno corporativo', cat:'Gobernabilidad',
+    desc:'Principios y mejores prácticas de gobierno corporativo para organizaciones sólidas y transparentes.',
+    duracion:'16 horas',
+    dirigido:'Miembros de consejos de administración, directivos, accionistas y responsables de compliance en empresas medianas y grandes.',
+    aprenderas:['Comprender los principios y marcos de gobierno corporativo','Diseñar estructuras de consejo y comités efectivos','Implementar políticas de transparencia, ética y rendición de cuentas','Gestionar conflictos de interés y relaciones con grupos de interés'],
+    temario:['Fundamentos del gobierno corporativo: OCDE y mejores prácticas','Estructura del consejo de administración y sus comités','Derechos de los accionistas y partes relacionadas','Revelación de información y transparencia','Ética empresarial y código de conducta','Gestión de riesgos desde el consejo','Tendencias globales: ESG y gobierno corporativo sostenible'],
+  },
+  {
+    nombre:'Diplomado en finanzas', cat:'Diplomados',
+    desc:'Programa intensivo que cubre análisis financiero, tesorería, valuación y toma de decisiones.',
+    duracion:'80 horas · 4 meses',
+    dirigido:'Directivos, gerentes financieros, contadores y profesionistas que buscan una formación integral y profunda en finanzas empresariales.',
+    aprenderas:['Dominar el análisis e interpretación de estados financieros','Gestionar la tesorería y el flujo de efectivo corporativo','Valuar empresas y proyectos con metodologías profesionales','Tomar decisiones financieras estratégicas con base sólida'],
+    temario:['Análisis financiero avanzado','Gestión de tesorería y capital de trabajo','Evaluación y financiamiento de proyectos','Valuación de empresas','Planeación financiera estratégica','Mercados financieros y productos de inversión','Proyecto integrador: diagnóstico financiero de empresa real'],
+  },
+  {
+    nombre:'Diplomado en desarrollo de habilidades gerenciales', cat:'Diplomados',
+    desc:'Formación integral para líderes: estrategia, comunicación, equipos de alto desempeño y más.',
+    duracion:'80 horas · 4 meses',
+    dirigido:'Gerentes, directivos y líderes de equipo que buscan fortalecer sus competencias de gestión para conducir organizaciones de alto desempeño.',
+    aprenderas:['Liderar con visión estratégica y orientación a resultados','Comunicar con impacto e influir positivamente en tu organización','Construir y dirigir equipos de alto desempeño','Tomar decisiones complejas en entornos de incertidumbre'],
+    temario:['Liderazgo transformacional y situacional','Comunicación directiva e inteligencia emocional','Planeación estratégica y ejecución','Equipos de alto desempeño y gestión del conflicto','Negociación y manejo de stakeholders','Innovación y gestión del cambio organizacional','Proyecto final: plan de desarrollo gerencial personalizado'],
+  },
+  {
+    nombre:'Diplomado en impuestos', cat:'Diplomados',
+    desc:'Profundiza en el sistema fiscal mexicano: ISR, IVA, CFDI, nóminas y cumplimiento tributario.',
+    duracion:'80 horas · 4 meses',
+    dirigido:'Contadores, fiscalistas, administradores y empresarios que desean una formación completa y actualizada en materia fiscal mexicana.',
+    aprenderas:['Aplicar el ISR e IVA con dominio total en situaciones complejas','Gestionar correctamente la nómina y las obligaciones ante el IMSS','Emitir y administrar CFDI sin errores ni contingencias','Planear fiscalmente la empresa para optimizar la carga tributaria'],
+    temario:['Impuesto Sobre la Renta (ISR): personas físicas y morales','Impuesto al Valor Agregado (IVA): casos prácticos','CFDI 4.0 y complementos fiscales','Nóminas, IMSS e INFONAVIT','Código Fiscal de la Federación y defensa fiscal','Planeación fiscal empresarial','Proyecto integrador: cumplimiento fiscal anual de una empresa'],
+  },
+];
+
+const grid = document.getElementById('grid');
+const countEl = document.getElementById('count');
+const emptyEl = document.getElementById('empty');
+const searchEl = document.getElementById('search');
+const filterBtns = document.querySelectorAll('.pill');
+
+let activeCat = 'Todos';
+let searchQ = '';
+
+function waLink(name) {
+  return `https://wa.me/${WA}?text=${encodeURIComponent('Hola, me interesa el curso: ' + name + '. ¿Me pueden dar más información?')}`;
+}
+
+
+function render() {
+  const q = searchQ.toLowerCase();
+  const visible = COURSES.filter(c => {
+    const matchCat = activeCat === 'Todos' || c.cat === activeCat;
+    const matchQ = !q || c.nombre.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  const cards = grid.querySelectorAll('.card');
+  cards.forEach(card => {
+    const idx = +card.dataset.idx;
+    const c = COURSES[idx];
+    const matchCat = activeCat === 'Todos' || c.cat === activeCat;
+    const matchQ = !q || c.nombre.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q);
+    card.classList.toggle('hidden', !(matchCat && matchQ));
+  });
+
+  countEl.textContent = visible.length;
+  emptyEl.classList.toggle('visible', visible.length === 0);
+}
+
+const waSVG = () => `<svg viewBox="0 0 32 32" fill="currentColor"><path d="M16.004 3C9.374 3 4 8.374 4 15.004c0 2.16.573 4.283 1.662 6.147L4 29l8.063-1.63A12.94 12.94 0 0016.004 28C22.63 28 28 22.626 28 16.004 28 9.374 22.63 3 16.004 3zm0 23.8a10.755 10.755 0 01-5.48-1.493l-.392-.233-4.788.97.993-4.66-.257-.41A10.751 10.751 0 015.2 15.004c0-5.965 4.84-10.805 10.804-10.805S26.8 9.04 26.8 15.004 21.965 26.8 16.004 26.8zm5.926-8.076c-.326-.163-1.928-.95-2.226-1.058-.3-.11-.517-.163-.736.163-.218.326-.843 1.058-1.033 1.276-.19.217-.38.244-.705.08-.326-.163-1.377-.507-2.622-1.617-.968-.864-1.622-1.93-1.812-2.257-.19-.326-.02-.502.142-.664.147-.147.326-.38.49-.57.162-.19.217-.327.326-.544.109-.217.054-.407-.027-.57-.082-.163-.736-1.774-1.008-2.43-.266-.635-.535-.548-.736-.558l-.625-.011c-.217 0-.57.082-.868.407-.3.326-1.14 1.114-1.14 2.717s1.167 3.152 1.33 3.37c.162.217 2.294 3.505 5.558 4.912.777.336 1.383.537 1.856.687.78.248 1.49.213 2.05.13.625-.094 1.928-.789 2.2-1.55.272-.762.272-1.415.19-1.55-.081-.136-.298-.217-.624-.38z"/></svg>`;
+const chevronSVG = () => `<svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>`;
+
+// Build cards once
+COURSES.forEach((c, i) => {
+  const b = BADGE[c.cat];
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.idx = i;
+
+  const aprendeItems = c.aprenderas.map(a => `<li>${a}</li>`).join('');
+  const temarioItems = c.temario.map(t => `<li>${t}</li>`).join('');
+
+  card.innerHTML = `
+    <span class="badge" style="background:${b.bg};color:${b.color}">${c.cat}</span>
+    <h2>${c.nombre}</h2>
+    <p>${c.desc}</p>
+    <button class="btn-info" aria-expanded="false">
+      Solicitar información ${chevronSVG()}
+    </button>
+    <div class="course-detail">
+      <div class="cd-inner">
+        <div class="cd-section">
+          <div class="cd-label">⏱ Duración</div>
+          <div class="cd-value">${c.duracion}</div>
+        </div>
+        <div class="cd-section">
+          <div class="cd-label">👤 Dirigido a</div>
+          <div class="cd-value">${c.dirigido}</div>
+        </div>
+        <div class="cd-section">
+          <div class="cd-label">🎯 Lo que aprenderás</div>
+          <ul class="cd-list">${aprendeItems}</ul>
+        </div>
+        <div class="cd-section">
+          <div class="cd-label">📋 Temario</div>
+          <ul class="cd-list cd-temario">${temarioItems}</ul>
+        </div>
+        <div class="cd-cta">
+          <p class="cd-cta-text"><strong>Esta es tu oportunidad.</strong> Más de 30 años formando profesionistas de alto nivel en México y Latinoamérica. Los cupos son limitados — no dejes que alguien más tome tu lugar.</p>
+          <a class="btn-wa-cta" href="${waLink(c.nombre)}" target="_blank" rel="noopener">
+            ${waSVG()} Quiero inscribirme ahora
+          </a>
+          <div class="cd-empresa">FINDES · Fundación de Investigación para el Desarrollo Profesional · Desde 1991</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Toggle del panel
+  const btn = card.querySelector('.btn-info');
+  const detail = card.querySelector('.course-detail');
+  btn.addEventListener('click', () => {
+    const open = detail.classList.toggle('open');
+    btn.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open);
+  });
+
+  grid.appendChild(card);
+});
+
+// Filter pills
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCat = btn.dataset.cat;
+    render();
+  });
+});
+
+// Search
+searchEl.addEventListener('input', () => {
+  searchQ = searchEl.value;
+  render();
+});
+
+// Quiénes Somos toggle
+const qsBtn = document.getElementById('qsBtn');
+const qsPanel = document.getElementById('qsPanel');
+qsBtn.addEventListener('click', () => {
+  const open = qsPanel.classList.toggle('open');
+  qsBtn.classList.toggle('open', open);
+  qsBtn.setAttribute('aria-expanded', open);
+  // cerrar contacto si está abierto
+  contactPanel.classList.remove('open');
+  contactBtn.classList.remove('open');
+  contactBtn.setAttribute('aria-expanded', false);
+});
+
+// Contacto toggle
+const contactBtn = document.getElementById('contactBtn');
+const contactPanel = document.getElementById('contactPanel');
+contactBtn.addEventListener('click', () => {
+  const open = contactPanel.classList.toggle('open');
+  contactBtn.classList.toggle('open', open);
+  contactBtn.setAttribute('aria-expanded', open);
+  // cerrar quiénes somos si está abierto
+  qsPanel.classList.remove('open');
+  qsBtn.classList.remove('open');
+  qsBtn.setAttribute('aria-expanded', false);
+});
+</script>
+</body>
+</html>
